@@ -178,7 +178,7 @@ class CallbackHandlerBase(abc.ABC):
     raw_event = self.callEventWaitAndGetRpc(self._id, event_name, timeout)
     return callback_event.from_dict(raw_event)
 
-  def waitForEvent(self, event_name, predicate, timeout=None):
+  def waitForEvent(self, event_name, predicate, timeout=None, error: str | None = None):
     """Waits for an event of the specific name that satisfies the predicate.
 
     This call will block until the expected event has been received or time
@@ -225,10 +225,11 @@ class CallbackHandlerBase(abc.ABC):
       if predicate(event):
         return event
 
+    custom_error = '' if error is None else f' Error: {error}.'
     raise errors.CallbackHandlerTimeoutError(
         self._device,
         f'Timed out after {timeout}s waiting for an "{event_name}" event that '
-        f'satisfies the predicate "{predicate.__name__}".',
+        f'satisfies the predicate "{predicate.__name__}".{custom_error}',
     )
 
   def getAll(self, event_name):
